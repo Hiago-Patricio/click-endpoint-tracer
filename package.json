@@ -1,12 +1,14 @@
 {
   "name": "click-endpoint-tracer",
   "version": "1.0.0",
-  "description": "Chrome extension: click a button and see which endpoint it would call, without sending it.",
+  "description": "Browser extension (Chrome and Firefox): click a button and see which endpoint it would call, without sending it.",
   "scripts": {
     "test": "node --test \"test/unit/*.test.js\"",
     "test:e2e": "node --test --test-concurrency=1 \"test/e2e/*.test.js\"",
-    "test:all": "npm test && npm run test:e2e",
-    "package": "npm run test:all && cd extension && zip -qr ../click-endpoint-tracer.zip ."
+    "test:e2e:firefox": "BROWSER=firefox node --test --test-concurrency=1 test/e2e/e2e.test.js",
+    "test:all": "npm test && npm run test:e2e && npm run test:e2e:firefox",
+    "lint": "npx --yes web-ext@8 lint -s extension",
+    "package": "npm run test:all && rm -f click-endpoint-tracer.zip && cd extension && zip -qr ../click-endpoint-tracer.zip ."
   },
   "author": "",
   "license": "MIT",

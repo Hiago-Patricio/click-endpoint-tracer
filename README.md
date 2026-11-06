@@ -1,13 +1,24 @@
 # Click Endpoint Tracer
 
-Chrome extension: click a button and see which endpoint it would call (method, URL, headers, body), **without sending the request** and without filling the form by hand. Works on any site, with no access to its source code.
+Browser extension for Chrome and Firefox: click a button and see which endpoint it would call (method, URL, headers, body), **without sending the request** and without filling the form by hand. Works on any site, with no access to its source code.
+
+## Install
+
+**Firefox** (128 or later):
+
+- For the current session: `about:debugging#/runtime/this-firefox` → *Load Temporary Add-on…* → pick `extension/manifest.json`. It is removed when Firefox closes.
+- Permanently: release Firefox only installs signed add-ons. Either sign it as an unlisted (private) add-on on addons.mozilla.org (`npx web-ext sign -s extension --channel=unlisted --api-key=... --api-secret=...`, keys from https://addons.mozilla.org/developers/addon/api/key/) and open the generated `.xpi`, or use Firefox Developer Edition/Nightly with `xpinstall.signatures.required = false` in `about:config` and install `click-endpoint-tracer.zip` (`npm run package`) via *Install Add-on From File…*.
+- If Firefox asks, allow the add-on to access all sites (`about:addons` → the add-on → *Permissions*): it needs that to inject into the page.
+
+**Chrome**: `chrome://extensions` → enable *Developer mode* → *Load unpacked* → pick the `extension/` folder.
+
+The same `extension/` folder serves both: the manifest declares `background.service_worker` for Chrome and `background.scripts` for Firefox, and each browser ignores the other key.
 
 ## Usage
 
-1. `chrome://extensions` → enable *Developer mode* → *Load unpacked* → pick the `extension/` folder.
-2. On the page, click the extension icon (or `Alt+Shift+E`). A banner appears and the element under the cursor is highlighted.
-3. Click the button. The click never reaches the page directly: the tracer prepares the form, replays the click with the network blocked and shows a panel with what would have been sent (`copy endpoint`, `copy cURL`). `Esc` cancels.
-4. Blocked requests stay pending forever: reload the page before using it normally.
+1. On the page, click the extension icon (or `Alt+Shift+E`). In Firefox the icon may be inside the puzzle-piece *Extensions* menu; pin it to the toolbar. A banner appears and the element under the cursor is highlighted.
+2. Click the button. The click never reaches the page directly: the tracer prepares the page, replays the click with the network blocked and shows a panel with what would have been sent (`copy endpoint`, `copy cURL`). `Esc` cancels.
+3. Blocked requests stay pending forever: reload the page before using it normally.
 
 What is caught: `fetch`, `XMLHttpRequest` (axios, jQuery), `navigator.sendBeacon`, native form submissions (`submit` event and `form.submit()`) and link navigations. Errors thrown by the page during the trace are shown, which helps when nothing was fired.
 
@@ -29,10 +40,13 @@ To support another library, add one entry to `VALIDATION_LAYERS` in `src/strateg
 
 ```bash
 npm install
-npm test                               # unit tests (node --test)
-npx playwright-core install chromium   # once, for the real-extension test
-npm run test:e2e                       # real Chrome on fixture apps (native form, vanilla JS, React Hook Form + axios, Formik)
-npm run package                        # all tests + click-endpoint-tracer.zip
+npm test                                       # unit tests (node --test)
+npx playwright-core install chromium firefox   # once
+npm run test:e2e                               # Chrome on fixture apps (native form, vanilla JS, React Hook Form + axios, Formik)
+                                               # + the real extension in Chromium and in Firefox (needs firefox and geckodriver)
+npm run test:e2e:firefox                       # the fixture apps in Firefox
+npm run lint                                   # Mozilla's add-on linter
+npm run package                                # all tests + click-endpoint-tracer.zip (Chrome zip / Firefox xpi)
 ```
 
 The content scripts run in the page's MAIN world at `document_start` (all frames), so `fetch`/XHR are wrapped before the app keeps references to them; while not tracing, the wrappers just call the originals. `src/interceptor.js` records and blocks, `src/overlay.js` is the UI, `src/tracer.js` orchestrates and `src/strategy-*.js` is the strategy that gets the app past its validation.

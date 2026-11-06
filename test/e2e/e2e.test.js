@@ -1,11 +1,11 @@
-// End-to-end: real Chrome, real (minified) apps, content scripts injected at
+// End-to-end: real browser (BROWSER=chrome, the default, or firefox), real (minified) apps, content scripts injected at
 // document start in manifest order, trusted clicks. Every request that would reach
 // the network is answered by a route handler and counted as "leaked".
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('playwright-core');
+const { chromium, firefox } = require('playwright-core');
 
 const ROOT = path.join(__dirname, '..', '..');
 const FIXTURES = path.join(__dirname, 'fixtures');
@@ -17,7 +17,9 @@ require(path.join(FIXTURES, 'build.js'));
 
 let browser;
 test.before(async () => {
-  browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', headless: true });
+  browser = process.env.BROWSER === 'firefox'
+    ? await firefox.launch({ headless: true })
+    : await chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', headless: true });
 });
 test.after(async () => { if (browser) await browser.close(); });
 
