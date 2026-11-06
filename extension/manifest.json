@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Click Endpoint Tracer",
+  "version": "0.1.0",
+  "description": "Click a button and see which endpoint it would call, without sending the request.",
+  "minimum_chrome_version": "112",
+  "action": { "default_title": "Trace the endpoint of the next click (Alt+Shift+E)" },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["scripting"],
+  "host_permissions": ["<all_urls>"],
+  "commands": {
+    "arm-tracer": {
+      "suggested_key": { "default": "Alt+Shift+E" },
+      "description": "Trace the endpoint of the next click"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "all_frames": true,
+      "match_about_blank": true,
+      "run_at": "document_start",
+      "world": "MAIN",
+      "js": ["src/interceptor.js", "src/overlay.js", "src/strategy-bypass.js", "src/tracer.js"]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>vanilla js</title></head>
+<body>
+  <h1>No form tag, custom JS validation, fetch</h1>
+  <div class="card">
+    <input id="name" placeholder="Nome completo">
+    <input id="phone" placeholder="Telefone">
+    <input id="document" placeholder="CPF">
+    <select id="state"><option value="">Selecione</option><option>SP</option><option>RJ</option></select>
+    <p id="error"></p>
+    <button id="send" class="btn">Solicitar proposta</button>
+  </div>
+  <script>
+    function validCpf(v) {
+      const d = v.replace(/\D/g, '');
+      if (d.length !== 11 || /^(\d)\1+$/.test(d)) return false;
+      for (let size = 9; size <= 10; size++) {
+        let sum = 0;
+        for (let i = 0; i < size; i++) sum += Number(d[i]) * (size + 1 - i);
+        const rest = (sum * 10) % 11 % 10;
+        if (rest !== Number(d[size])) return false;
+      }
+      return true;
+    }
+    document.getElementById('send').addEventListener('click', async () => {
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.replace(/\D/g, '');
+      const doc = document.getElementById('document').value;
+      const state = document.getElementById('state').value;
+      const error = document.getElementById('error');
+      if (name.split(' ').length < 2) return (error.textContent = 'Informe nome e sobrenome');
+      if (phone.length < 10) return (error.textContent = 'Telefone inválido');
+      if (!validCpf(doc)) return (error.textContent = 'CPF inválido');
+      if (!state) return (error.textContent = 'Selecione o estado');
+      const response = await fetch('/api/proposals?source=landing', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer page-token' },
+        body: JSON.stringify({ name, phone, document: doc, state }),
+      });
+      error.textContent = 'enviado ' + response.status;
+    });
+  </script>
+</body></html>

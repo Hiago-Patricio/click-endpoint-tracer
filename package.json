@@ -1,0 +1,23 @@
+{
+  "name": "click-endpoint-tracer",
+  "version": "1.0.0",
+  "description": "Chrome extension: click a button and see which endpoint it would call, without sending it.",
+  "scripts": {
+    "test": "node --test \"test/unit/*.test.js\"",
+    "test:e2e": "node --test --test-concurrency=1 \"test/e2e/*.test.js\"",
+    "test:all": "npm test && npm run test:e2e",
+    "package": "npm run test:all && cd extension && zip -qr ../click-endpoint-tracer.zip ."
+  },
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "axios": "^1.21.0",
+    "esbuild": "^0.28.2",
+    "formik": "^2.4.9",
+    "playwright-core": "^1.65.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-hook-form": "^7.91.0"
+  },
+  "private": true
+}

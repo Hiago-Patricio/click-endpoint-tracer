@@ -1,0 +1,21 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>native form</title></head>
+<body>
+  <h1>Native HTML form (browser validation)</h1>
+  <form action="/api/leads" method="post">
+    <label>Nome <input name="nome" required></label>
+    <label>E-mail <input name="email" type="email" required></label>
+    <label>CPF <input name="cpf" required pattern="\d{3}\.\d{3}\.\d{3}-\d{2}"></label>
+    <label>Interesse
+      <select name="interesse" required>
+        <option value="">Selecione</option>
+        <option value="compra">Compra</option>
+        <option value="venda">Venda</option>
+      </select>
+    </label>
+    <label><input type="checkbox" name="termos" required> Aceito os termos</label>
+    <label><input type="checkbox" name="newsletter"> Newsletter</label>
+    <button id="send" type="submit">Enviar</button>
+  </form>
+  <a id="export" href="/relatorio/export?formato=csv">Exportar</a>
+</body></html>
