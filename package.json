@@ -9,7 +9,7 @@
     "test:all": "npm test && npm run test:e2e && npm run test:e2e:firefox",
     "lint": "npx --yes web-ext@8 lint -s extension",
     "package": "npm run test:all && rm -f click-endpoint-tracer.zip && cd extension && zip -qr ../click-endpoint-tracer.zip .",
-    "publish:firefox": "npm run test:all && . ~/.config/amo-credentials && npx --yes web-ext@8 sign -s extension --channel=listed --amo-metadata amo-metadata.json --api-key=\"$AMO_JWT_ISSUER\" --api-secret=\"$AMO_JWT_SECRET\""
+    "publish:firefox": "npm test && npm run test:e2e:firefox && . ~/.config/amo-credentials && npx --yes web-ext@8 sign -s extension --channel=listed --amo-metadata amo-metadata.json --api-key=\"$AMO_JWT_ISSUER\" --api-secret=\"$AMO_JWT_SECRET\""
   },
   "author": "",
   "license": "MIT",
