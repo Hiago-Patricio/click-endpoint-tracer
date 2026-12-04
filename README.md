@@ -7,7 +7,8 @@ Browser extension for Chrome and Firefox: click a button and see which endpoint 
 **Firefox** (128 or later):
 
 - For the current session: `about:debugging#/runtime/this-firefox` → *Load Temporary Add-on…* → pick `extension/manifest.json`. It is removed when Firefox closes.
-- Permanently: release Firefox only installs signed add-ons. Either sign it as an unlisted (private) add-on on addons.mozilla.org (`npx web-ext sign -s extension --channel=unlisted --api-key=... --api-secret=...`, keys from https://addons.mozilla.org/developers/addon/api/key/) and open the generated `.xpi`, or use Firefox Developer Edition/Nightly with `xpinstall.signatures.required = false` in `about:config` and install `click-endpoint-tracer.zip` (`npm run package`) via *Install Add-on From File…*.
+- Permanently: install it from addons.mozilla.org (published as a listed add-on), or use Firefox Developer Edition/Nightly with `xpinstall.signatures.required = false` in `about:config` and install `click-endpoint-tracer.zip` (`npm run package`) via *Install Add-on From File…*.
+- Publishing a new version: bump `version` in `extension/manifest.json` (AMO does not accept a repeated version), put the keys from https://addons.mozilla.org/developers/addon/api/key/ in `~/.config/amo-credentials` (`AMO_JWT_ISSUER=...`, `AMO_JWT_SECRET=...`) and run `npm run publish:firefox`. It runs all tests, then submits `extension/` with the listing data, license and reviewer notes from `amo-metadata.json`. The signed `.xpi` only comes back after Mozilla approves the review; Ctrl+C on *Waiting for approval* does not cancel the submission.
 - If Firefox asks, allow the add-on to access all sites (`about:addons` → the add-on → *Permissions*): it needs that to inject into the page.
 
 **Chrome**: `chrome://extensions` → enable *Developer mode* → *Load unpacked* → pick the `extension/` folder.

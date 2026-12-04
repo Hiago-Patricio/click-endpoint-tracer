@@ -1,0 +1,18 @@
+{
+  "categories": [
+    "web-development"
+  ],
+  "summary": {
+    "en-US": "Click a button and see which endpoint it would call (method, URL, headers, body), without sending the request."
+  },
+  "description": {
+    "en-US": "Click Endpoint Tracer shows which HTTP request a button would fire, without actually sending it and without filling the form by hand.\n\n1. Click the toolbar icon (or press Alt+Shift+E). The element under the cursor is highlighted.\n2. Click the button you want to inspect. The click is replayed with the network blocked, and a panel shows the method, URL, headers and body that would have been sent, with buttons to copy the endpoint or a cURL command. Esc cancels.\n3. Blocked requests stay pending: reload the page before using it normally.\n\nCaught: fetch, XMLHttpRequest (axios, jQuery), navigator.sendBeacon, native form submissions and link navigations.\n\nForm validation (browser validation, React Hook Form, Formik) is switched off only during the trace, so the app's real submit handler runs even with empty fields.\n\nNothing is sent anywhere: the extension has no server, no analytics and no remote code."
+  },
+  "homepage": {
+    "en-US": "https://github.com/Hiago-Patricio/click-endpoint-tracer"
+  },
+  "version": {
+    "license": "MIT",
+    "approval_notes": "The source is not minified or bundled: the uploaded files are exactly the extension/ folder of https://github.com/Hiago-Patricio/click-endpoint-tracer.\n\nWhy the permissions:\n- Content scripts on <all_urls>, all frames, document_start, world MAIN: the tracer must wrap window.fetch, XMLHttpRequest and navigator.sendBeacon before the page keeps references to them. While not tracing, the wrappers only call the originals. During a trace they record the request and never send it.\n- scripting: the toolbar button and the Alt+Shift+E command tell the content script in the active tab to start a trace.\n\nThe extension makes no network requests of its own, stores nothing and collects no data (data_collection_permissions: none).\n\nHow to test: open any page with a form that posts with fetch or XHR, click the toolbar icon, then click the submit button. A panel shows the request that would have been sent, and the browser's network panel shows that nothing left the page."
+  }
+}
